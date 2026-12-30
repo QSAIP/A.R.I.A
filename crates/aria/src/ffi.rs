@@ -14,6 +14,22 @@ pub extern "C" fn aria_create() -> *mut AriaHandle {
         .unwrap_or(std::ptr::null_mut())
 }
 
+/// Create an engine with an explicit worker script path (UTF-8).
+#[no_mangle]
+pub unsafe extern "C" fn aria_create_with_worker(path: *const c_char) -> *mut AriaHandle {
+    catch_unwind(AssertUnwindSafe(|| {
+        if path.is_null() {
+            return std::ptr::null_mut();
+        }
+        let Ok(path) = CStr::from_ptr(path).to_str() else {
+            return std::ptr::null_mut();
+        };
+        let engine = Engine::with_worker(std::path::PathBuf::from(path));
+        Box::into_raw(Box::new(AriaHandle(Mutex::new(engine))))
+    }))
+    .unwrap_or(std::ptr::null_mut())
+}
+
 /// The returned UTF-8 JSON string must be released with aria_string_free.
 /// Caller must keep handle and input valid for the duration of this call.
 #[no_mangle]

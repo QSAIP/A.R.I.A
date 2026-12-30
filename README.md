@@ -4,6 +4,8 @@ Audio Recognition and Inference Architecture is a Rust audio SDK with a C ABI an
 
 **Developer documentation** — [Setup](docs/setup.md) · [SDK usage](docs/sdk.md) · [Development](docs/development.md)
 
+For a small STT-only deployment, see the [portable TinyASR bundle guide](docs/tinyasr-bundle.md).
+
 ## Quick start (Linux)
 
 ```bash

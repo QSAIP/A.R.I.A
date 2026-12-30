@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Add portable TinyASR-only bundles with a standard-library Python SDK.
+- Add a multilanguage native bundle option and explicit worker creation in the C ABI.
+- Include integration guides, platform metadata and integrity verification.
+
 ## 0.1.0
 
 - Add the Rust audio engine and C ABI with Python, C++ and Go bindings.

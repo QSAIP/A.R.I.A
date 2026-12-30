@@ -10,9 +10,17 @@ class AriaError(RuntimeError):
 
 
 class Engine:
-    def __init__(self, library=None):
-        root = Path(__file__).resolve().parents[3]
-        library = library or os.environ.get("ARIA_LIBRARY") or str(root / "target/release/libaria.so")
+    def __init__(self, library=None, worker=None):
+        location = Path(__file__).resolve()
+        bundle = location.parents[2]
+        native = bundle / "lib" / ("libaria.dylib" if __import__("sys").platform == "darwin" else "libaria.so")
+        bundled_worker = bundle / "runtime/worker.py"
+        if native.is_file() and bundled_worker.is_file():
+            library = library or os.environ.get("ARIA_LIBRARY") or str(native)
+            worker = worker or os.environ.get("ARIA_WORKER") or str(bundled_worker)
+        else:
+            root = location.parents[3]
+            library = library or os.environ.get("ARIA_LIBRARY") or str(root / "target/release/libaria.so")
         self._lib = ctypes.CDLL(library)
         self._lib.aria_create.argtypes = []
         self._lib.aria_create.restype = ctypes.c_void_p
@@ -22,7 +30,12 @@ class Engine:
         self._lib.aria_string_free.restype = None
         self._lib.aria_destroy.argtypes = [ctypes.c_void_p]
         self._lib.aria_destroy.restype = None
-        self._handle = self._lib.aria_create()
+        if worker:
+            self._lib.aria_create_with_worker.argtypes = [ctypes.c_char_p]
+            self._lib.aria_create_with_worker.restype = ctypes.c_void_p
+            self._handle = self._lib.aria_create_with_worker(os.fsencode(worker))
+        else:
+            self._handle = self._lib.aria_create()
         if not self._handle:
             raise AriaError("aria_create failed")
 
