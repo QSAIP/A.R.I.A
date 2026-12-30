@@ -1,0 +1,4 @@
+# Kokoro English phonemization currently depends on TorchScript.
+torch==2.9.1
+kokoro>=0.9.4,<1
+numpy

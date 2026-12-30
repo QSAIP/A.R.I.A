@@ -1,0 +1,20 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+      - run: cargo fmt --all -- --check
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: PYTHONPATH=bindings/python:tests ARIA_BACKEND_MODULES=test_backend ARIA_LIBRARY=$PWD/target/release/libaria.so python -m unittest discover -s tests
+      - run: cmake -S . -B /tmp/aria-cmake && cmake --build /tmp/aria-cmake && /tmp/aria-cmake/aria_cpp_demo
+      - run: cd bindings/go && LD_LIBRARY_PATH=$GITHUB_WORKSPACE/target/release go run ./cmd/demo

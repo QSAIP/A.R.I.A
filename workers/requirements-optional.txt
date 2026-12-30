@@ -1,0 +1,7 @@
+# Install only the dependencies needed for your chosen backends.
+transformers>=4.48,<5
+torch
+numpy
+sentencepiece
+silero-vad
+pyannote.audio>=4,<5
